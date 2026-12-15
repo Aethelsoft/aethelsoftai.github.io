@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aethelsoft — Custom AI Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #000000;
+      color: #f4f4f5;
+    }
+    .font-serif-display {
+      font-family: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    .typing-dot {
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-black text-zinc-100 h-screen flex overflow-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/75 backdrop-blur-xs md:hidden"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 bg-[#0d0d0f] border-r border-zinc-800/90 flex flex-col transition-all duration-200 -translate-x-full md:translate-x-0 shrink-0">
+    <!-- Sidebar Brand Header -->
+    <div class="px-3.5 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-toggle-sidebar" title="Toggle sidebar" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9 4v16" />
+          </svg>
+        </button>
+        <span class="font-serif-display text-xl font-medium tracking-tight text-zinc-100 truncate">Aethelsoft</span>
+      </div>
+    </div>
+
+    <!-- Primary Sidebar Nav -->
+    <nav class="px-2.5 space-y-0.5" aria-label="Primary navigation">
+      <button id="nav-new-chat" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-zinc-200 hover:bg-zinc-800/70 hover:text-white transition-colors">
+        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>New chat</span>
+      </button>
+
+      <button id="nav-search" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-zinc-300 hover:bg-zinc-800/70 hover:text-white transition-colors">
+        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <span>Search</span>
+      </button>
+
+      <button id="tab-builder" data-tab="builder" class="tab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-zinc-300 hover:bg-zinc-800/70 hover:text-white transition-colors">
+        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+        </svg>
+        <span>AI Builder</span>
+      </button>
+
+      <button id="tab-knowledge" data-tab="knowledge" class="tab-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm text-zinc-300 hover:bg-zinc-800/70 hover:text-white transition-colors">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span>Knowledge</span>
+        </span>
+        <span id="kb-count-badge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300">0</span>
+      </button>
+
+      <button id="btn-open-new-ai" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm text-zinc-300 hover:bg-zinc-800/70 hover:text-white transition-colors">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span>Create AI</span>
+        </span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">Studio</span>
+      </button>
+
+      <button id="btn-open-apps" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-zinc-300 hover:bg-zinc-800/70 hover:text-white transition-colors">
+        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+        <span>Features &amp; Apps</span>
+      </button>
+    </nav>
+
+    <!-- Inline Search Input (toggled by Search button) -->
+    <div id="sidebar-search-box" class="hidden px-3 pt-2.5">
+      <input id="sidebar-search-input" type="search" placeholder="Search recent chats..." class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+    </div>
+
+    <!-- Recents Section -->
+    <div class="flex-1 flex flex-col min-h-0 mt-4 px-2.5">
+      <div class="flex items-center justify-between px-2 py-1.5">
+        <button id="btn-toggle-recents" class="flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors">
+          <span>Recents</span>
+          <svg id="recents-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+        <button id="btn-clear-recents" title="Clear current chat" class="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/70 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M6.75 12h10.5m-7.5 5.25h4.5" />
+          </svg>
+        </button>
+      </div>
+      <div id="recents-list" class="flex-1 overflow-y-auto space-y-0.5 pr-0.5 scrollbar-thin"></div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-3 border-t border-zinc-800/90 space-y-2.5 relative">
+      <!-- Settings Popover Menu (matches reference layout in dark theme) -->
+      <div id="settings-popover" class="hidden absolute bottom-14 left-2.5 right-2.5 bg-[#161619] border border-zinc-800 rounded-2xl shadow-2xl py-1.5 z-50 text-xs text-zinc-200">
+        <button id="menu-settings" class="w-full flex items-center justify-between px-3 py-2 hover:bg-zinc-800/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Settings</span>
+          </span>
+          <span class="text-[11px] text-zinc-500">Ctrl+Shift+,</span>
+        </button>
+        <button id="menu-language" class="w-full flex items-center justify-between px-3 py-2 hover:bg-zinc-800/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+            <span>Language</span>
+          </span>
+          <span id="menu-lang-badge" class="text-[11px] text-zinc-400">EN</span>
+        </button>
+        <button id="menu-help" class="w-full flex items-center justify-between px-3 py-2 hover:bg-zinc-800/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75a2.25 2.25 0 014.37.75c0 1.5-2.25 1.875-2.25 3.375m0 2.625h.008"/></svg>
+            <span>Help</span>
+          </span>
+          <span class="text-zinc-500">›</span>
+        </button>
+        <div class="my-1 border-t border-zinc-800"></div>
+        <button id="menu-upgrade" class="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-zinc-800/80 transition-colors">
+          <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V8m0 0l-3 3m3-3l3 3"/></svg>
+          <span>Upgrade plan</span>
+        </button>
+        <button id="menu-apps" class="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-zinc-800/80 transition-colors">
+          <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="10" rx="1.5"/><path d="M7 18h5m6-7h3v7a2 2 0 01-2 2h-1a2 2 0 01-2-2v-7z"/></svg>
+          <span>Get apps and extensions</span>
+        </button>
+        <div class="my-1 border-t border-zinc-800"></div>
+        <button id="menu-logout" class="w-full flex items-center gap-2.5 px-3 py-2 text-zinc-300 hover:bg-zinc-800/80 hover:text-rose-400 transition-colors">
+          <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+          <span>Log out</span>
+        </button>
+      </div>
+
+      <div>
+        <label for="ai-switcher" class="sr-only">Active AI</label>
+        <select id="ai-switcher" aria-label="Select AI" class="w-full bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-zinc-600">
+        </select>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-1">
+        <button id="btn-open-settings" class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800/80 transition-colors">
+          <span class="flex items-center gap-2 min-w-0">
+            <span id="user-avatar-badge" class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-medium text-zinc-200 shrink-0">A</span>
+            <span id="user-name-label" class="text-xs text-zinc-200 truncate">Guest</span>
+          </span>
+          <span class="text-xs text-zinc-400">⚙</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area (Pure Black Background) -->
+  <div class="flex-1 flex flex-col min-w-0 bg-black relative">
+
+    <!-- Top Bar -->
+    <header class="px-4 py-3 flex items-center justify-between gap-3 border-b border-zinc-900">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-mobile-menu" class="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900" aria-label="Open menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+        <button id="tab-chat" data-tab="chat" class="tab-btn flex items-center gap-2 text-sm font-medium text-zinc-100 hover:text-white transition-colors">
+          <span class="text-zinc-300">✦</span>
+          <span id="header-brand-label">Aethelsoft</span>
+          <span id="chat-ai-tone" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800"></span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="flex items-center gap-1.5 text-xs text-zinc-400 cursor-pointer select-none bg-zinc-900/90 px-2.5 py-1.5 rounded-lg border border-zinc-800 hover:text-zinc-200 transition-colors">
+          <input id="toggle-trace" type="checkbox" class="accent-zinc-200 rounded" />
+          <span>Reasoning</span>
+        </label>
+        <button id="btn-clear-chat" class="text-xs text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-zinc-900 transition-colors">
+          Clear
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- VIEW 1: CHAT -->
+    <section id="view-chat" class="flex-1 flex flex-col min-h-0">
+      <!-- Scrollable Feed or Hero -->
+      <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin flex flex-col">
+        <!-- Empty Hero State (matches reference screenshot in black) -->
+        <div id="chat-hero" class="my-auto max-w-2xl w-full mx-auto space-y-8 py-6">
+          <div class="space-y-2">
+            <h1 id="hero-greeting" class="font-serif-display text-4xl sm:text-5xl font-normal tracking-tight text-zinc-100">Happy Sunday</h1>
+            <p id="chat-ai-tagline" class="text-sm text-zinc-400"></p>
+          </div>
+
+          <div id="starter-prompts" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Active Conversation Messages -->
+        <div id="chat-messages" class="hidden max-w-3xl w-full mx-auto space-y-5 pb-4"></div>
+      </div>
+
+      <!-- Bottom Input Area -->
+      <div class="px-4 pb-4 pt-2 bg-black">
+        <div class="max-w-3xl w-full mx-auto space-y-2">
+          <!-- Attached File Chips -->
+          <div id="attachment-chips" class="hidden flex flex-wrap gap-2"></div>
+
+          <!-- Pill Input Bar -->
+          <form id="chat-form" class="flex items-center gap-2 bg-[#121214] border border-zinc-800 focus-within:border-zinc-600 rounded-full px-3 py-2 shadow-lg transition-colors">
+            <input id="file-attach-input" type="file" accept=".txt,.md,.json,.csv,.js,.py,.html" class="hidden" />
+            <button type="button" id="btn-attach-file" title="Attach text or code file" class="w-8 h-8 rounded-full border border-zinc-700/80 text-zinc-300 hover:text-white hover:bg-zinc-800 flex items-center justify-center shrink-0 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </button>
+
+            <input
+              id="chat-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Ask Aethelsoft"
+              class="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none px-1.5"
+            />
+
+            <button type="button" id="btn-voice-input" title="Voice input" class="w-8 h-8 rounded-full border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 flex items-center justify-center shrink-0 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+
+            <button type="submit" id="btn-send" title="Send message" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-white text-black flex items-center justify-center shrink-0 transition-colors disabled:opacity-40">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+              </svg>
+            </button>
+          </form>
+
+          <p class="text-center text-[11px] text-zinc-500">Aethelsoft can make mistakes. Check important answers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AI BUILDER -->
+    <section id="view-builder" class="hidden flex-1 overflow-y-auto p-5 sm:p-8 scrollbar-thin">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <div class="flex items-start justify-between gap-4 flex-wrap border-b border-zinc-800 pb-4">
+          <div>
+            <h2 class="font-serif-display text-2xl text-white">AI Builder</h2>
+            <p class="text-xs text-zinc-400 mt-1">Customize how this AI thinks, speaks, and which built-in tools it can invoke.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-delete-ai" class="text-xs text-rose-400 hover:text-rose-300 border border-rose-500/30 hover:bg-rose-500/10 px-3 py-1.5 rounded-lg transition-colors">
+              Delete AI
+            </button>
+            <button id="btn-save-builder" class="bg-zinc-100 hover:bg-white text-black text-xs font-medium px-4 py-2 rounded-lg transition-colors">
+              Save Changes
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="builder-name" class="block text-xs font-medium text-zinc-300 mb-1.5">AI Name</label>
+            <input id="builder-name" type="text" maxlength="40" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+          </div>
+          <div>
+            <label for="builder-tagline" class="block text-xs font-medium text-zinc-300 mb-1.5">Short Role / Tagline</label>
+            <input id="builder-tagline" type="text" maxlength="80" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="builder-avatar" class="block text-xs font-medium text-zinc-300 mb-1.5">Avatar Icon</label>
+            <select id="builder-avatar" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600">
+              <option value="✦">✦ Spark</option>
+              <option value="🤖">🤖 Robot</option>
+              <option value="🧠">🧠 Brain</option>
+              <option value="🦉">🦉 Owl</option>
+              <option value="⚡">⚡ Bolt</option>
+              <option value="💻">💻 Coder</option>
+              <option value="📚">📚 Tutor</option>
+            </select>
+          </div>
+          <div>
+            <label for="builder-tone" class="block text-xs font-medium text-zinc-300 mb-1.5">Response Tone</label>
+            <select id="builder-tone" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600">
+              <option value="Friendly">Friendly &amp; Encouraging</option>
+              <option value="Concise">Concise &amp; Direct</option>
+              <option value="Technical">Technical &amp; Precise</option>
+              <option value="Socratic">Socratic (Guiding Questions)</option>
+              <option value="Creative">Creative &amp; Expressive</option>
+            </select>
+          </div>
+          <div>
+            <label for="builder-creativity" class="block text-xs font-medium text-zinc-300 mb-1.5">
+              Creativity (<span id="creativity-value">0.6</span>)
+            </label>
+            <input id="builder-creativity" type="range" min="0" max="1" step="0.1" class="w-full accent-zinc-200 mt-2" />
+          </div>
+        </div>
+
+        <div>
+          <label for="builder-system" class="block text-xs font-medium text-zinc-300 mb-1.5">System Instructions</label>
+          <textarea id="builder-system" rows="4" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" placeholder="Describe who this AI is, how it should answer, and any rules it must follow..."></textarea>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-zinc-300 mb-2">Enabled AI Skills</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 cursor-pointer">
+              <input id="skill-math" type="checkbox" class="mt-0.5 accent-zinc-200" />
+              <div>
+                <div class="text-xs font-medium text-white">Math &amp; Formula Evaluator</div>
+                <div class="text-[11px] text-zinc-400">Solves arithmetic and expressions inline.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 cursor-pointer">
+              <input id="skill-code" type="checkbox" class="mt-0.5 accent-zinc-200" />
+              <div>
+                <div class="text-xs font-medium text-white">Code &amp; Logic Helper</div>
+                <div class="text-[11px] text-zinc-400">Generates starter snippets and explains patterns.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 cursor-pointer">
+              <input id="skill-summarize" type="checkbox" class="mt-0.5 accent-zinc-200" />
+              <div>
+                <div class="text-xs font-medium text-white">Text Analyzer &amp; Summarizer</div>
+                <div class="text-[11px] text-zinc-400">Extracts key points and word counts from pasted text.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 cursor-pointer">
+              <input id="skill-brainstorm" type="checkbox" class="mt-0.5 accent-zinc-200" />
+              <div>
+                <div class="text-xs font-medium text-white">Idea &amp; Plan Generator</div>
+                <div class="text-[11px] text-zinc-400">Creates structured step-by-step plans.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: KNOWLEDGE BASE -->
+    <section id="view-knowledge" class="hidden flex-1 overflow-y-auto p-5 sm:p-8 scrollbar-thin">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div class="flex items-start justify-between gap-4 flex-wrap border-b border-zinc-800 pb-4">
+          <div>
+            <h2 class="font-serif-display text-2xl text-white">Knowledge Base</h2>
+            <p class="text-xs text-zinc-400 mt-1">Teach your AI custom facts, FAQs, or notes. Entries are retrieved automatically during chat.</p>
+          </div>
+          <div class="text-xs bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-zinc-300">
+            Active AI: <strong id="kb-ai-label" class="text-white"></strong>
+          </div>
+        </div>
+
+        <form id="kb-form" class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="kb-title" class="block text-xs font-medium text-zinc-300 mb-1">Topic / Title</label>
+              <input id="kb-title" type="text" required placeholder="e.g., Refund Policy, Project Deadline, API Auth" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+            </div>
+            <div>
+              <label for="kb-tags" class="block text-xs font-medium text-zinc-300 mb-1">Tags (comma-separated)</label>
+              <input id="kb-tags" type="text" placeholder="e.g., policy, billing" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+            </div>
+          </div>
+          <div>
+            <label for="kb-content" class="block text-xs font-medium text-zinc-300 mb-1">Reference Content</label>
+            <textarea id="kb-content" rows="3" required placeholder="Write the exact facts or instructions your AI should recall..." class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="bg-zinc-100 hover:bg-white text-black text-xs font-medium px-4 py-2 rounded-lg transition-colors">
+              Add to Knowledge Base
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-sm font-medium text-zinc-200">Stored Entries</h3>
+            <input id="kb-search" type="search" placeholder="Filter entries..." class="bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-zinc-600 w-48" />
+          </div>
+          <div id="kb-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- New AI Modal -->
+  <div id="new-ai-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111113] border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl text-white">Create a New AI</h3>
+        <button id="btn-close-modal" class="text-zinc-400 hover:text-white text-sm px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <form id="new-ai-form" class="space-y-3">
+        <div>
+          <label for="new-ai-name" class="block text-xs font-medium text-zinc-300 mb-1">AI Name</label>
+          <input id="new-ai-name" type="text" required placeholder="e.g., Atlas, SupportBot, StudyBuddy" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+        </div>
+        <div>
+          <label for="new-ai-tagline" class="block text-xs font-medium text-zinc-300 mb-1">Role / Purpose</label>
+          <input id="new-ai-tagline" type="text" required placeholder="e.g., Personal coding mentor &amp; debugger" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="new-ai-avatar" class="block text-xs font-medium text-zinc-300 mb-1">Avatar</label>
+            <select id="new-ai-avatar" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="✦">✦ Spark</option>
+              <option value="🤖">🤖 Robot</option>
+              <option value="🧠">🧠 Brain</option>
+              <option value="🦉">🦉 Owl</option>
+              <option value="⚡">⚡ Bolt</option>
+              <option value="💻">💻 Coder</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-ai-tone" class="block text-xs font-medium text-zinc-300 mb-1">Tone</label>
+            <select id="new-ai-tone" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="Friendly">Friendly</option>
+              <option value="Concise">Concise</option>
+              <option value="Technical">Technical</option>
+              <option value="Socratic">Socratic</option>
+              <option value="Creative">Creative</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="new-ai-system" class="block text-xs font-medium text-zinc-300 mb-1">System Instructions</label>
+          <textarea id="new-ai-system" rows="3" placeholder="How should this AI behave?" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal" class="px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-white text-black">Create AI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111113] border border-zinc-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl text-white">Settings</h3>
+        <button id="btn-close-settings" class="text-zinc-400 hover:text-white text-sm px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-300">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-black border border-zinc-800">
+          <span>Show AI Reasoning Trace</span>
+          <input id="settings-trace-toggle" type="checkbox" class="accent-zinc-200" />
+        </div>
+        <button id="btn-reset-studio" class="w-full text-left p-3 rounded-xl bg-black border border-zinc-800 hover:border-rose-500/50 text-rose-400 transition-colors">
+          Reset Studio to Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features, Apps & Upgrade Showcase Modal (matches reference 4-card layout in black) -->
+  <div id="apps-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#111113] border border-zinc-800 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-5 my-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <h3 id="apps-modal-title" class="font-serif-display text-2xl sm:text-3xl text-white">More ways to use Aethelsoft</h3>
+          <p id="apps-modal-subtitle" class="text-xs sm:text-sm text-zinc-400">Run autonomous workflows, write code, analyze spreadsheets, and automate browser tasks.</p>
+        </div>
+        <button id="btn-close-apps" class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Card 1: Cowork -->
+        <button type="button" data-feature-launch="cowork" class="text-left group bg-[#161619] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-3.5 flex flex-col gap-3 transition-colors">
+          <div class="h-28 rounded-xl bg-black border border-zinc-800/90 p-2.5 flex flex-col justify-between overflow-hidden">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-rose-500/80"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500/80"></span>
+            </div>
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-2 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-sky-500 text-[10px] text-white flex items-center justify-center">✓</span>
+                <span class="h-1.5 w-20 rounded-full bg-zinc-700"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full border border-zinc-700 text-[9px] text-zinc-400 flex items-center justify-center">2</span>
+                <span class="h-1.5 w-16 rounded-full bg-zinc-800"></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white group-hover:text-zinc-100">Cowork</div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Hand off multi-step tasks to Aethelsoft so you can focus on other work.</p>
+          </div>
+        </button>
+
+        <!-- Card 2: Engine Code -->
+        <button type="button" data-feature-launch="code" class="text-left group bg-[#161619] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-3.5 flex flex-col gap-3 transition-colors">
+          <div class="h-28 rounded-xl bg-black border border-zinc-800/90 p-2.5 flex flex-col justify-between overflow-hidden font-mono">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-rose-500/80"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500/80"></span>
+            </div>
+            <div class="space-y-1 text-[10px]">
+              <div class="text-zinc-200">&gt; Fix the auth bug in signup flow</div>
+              <div class="text-amber-400">* Contemplating...</div>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white group-hover:text-zinc-100">Engine Code</div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Build, debug, and ship code by describing what you need.</p>
+          </div>
+        </button>
+
+        <!-- Card 3: Office & Sheets -->
+        <button type="button" data-feature-launch="office" class="text-left group bg-[#161619] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-3.5 flex flex-col gap-3 transition-colors">
+          <div class="h-28 rounded-xl bg-black border border-zinc-800/90 p-2.5 flex flex-col justify-between overflow-hidden">
+            <div class="flex items-center justify-between text-[9px] text-emerald-400 border-b border-zinc-800 pb-1">
+              <span>Home</span><span>Insert</span><span>Formulas</span><span>Data</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-[9px] text-zinc-400">
+              <div class="bg-zinc-900 px-1 py-0.5 rounded">Ticker</div>
+              <div class="bg-zinc-900 px-1 py-0.5 rounded">Company</div>
+              <div class="bg-zinc-900 px-1 py-0.5 rounded">Rev</div>
+              <div class="px-1 py-0.5 text-zinc-300">NVEX</div>
+              <div class="px-1 py-0.5 truncate">Novex Tech</div>
+              <div class="px-1 py-0.5 text-emerald-400">+18%</div>
+              <div class="px-1 py-0.5 text-zinc-300">SLRP</div>
+              <div class="px-1 py-0.5 truncate">SolarPeak</div>
+              <div class="px-1 py-0.5 text-emerald-400">+12%</div>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white group-hover:text-zinc-100">Office &amp; Sheets</div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Analyze data, build formulas, and draft slides alongside Aethelsoft.</p>
+          </div>
+        </button>
+
+        <!-- Card 4: Browser -->
+        <button type="button" data-feature-launch="browser" class="text-left group bg-[#161619] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-3.5 flex flex-col gap-3 transition-colors">
+          <div class="h-28 rounded-xl bg-black border border-zinc-800/90 p-2.5 flex flex-col justify-between overflow-hidden relative">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-rose-500/80"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500/80"></span>
+            </div>
+            <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg h-14 flex items-center justify-center relative">
+              <span class="px-2.5 py-1 rounded-full bg-amber-600/90 text-white text-[10px] font-medium shadow">Aethelsoft</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white group-hover:text-zinc-100">Browser</div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Navigate pages, extract structured info, and automate repetitive forms.</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1 flex-wrap">
+        <span class="text-[11px] text-zinc-500">Click any card to launch its workflow in chat.</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-apps-not-now" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800">Not now</button>
+          <button id="btn-apps-explore" class="px-4 py-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-white text-black">Explore Studio Pro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Language Modal -->
+  <div id="language-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111113] border border-zinc-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl text-white">Language</h3>
+        <button id="btn-close-lang" class="text-zinc-400 hover:text-white text-sm px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <div class="space-y-1.5 text-xs">
+        <button data-lang="en" class="lang-option w-full text-left px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100">English (EN)</button>
+        <button data-lang="es" class="lang-option w-full text-left px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100">Español (ES)</button>
+        <button data-lang="fr" class="lang-option w-full text-left px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100">Français (FR)</button>
+        <button data-lang="hi" class="lang-option w-full text-left px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100">हिन्दी (HI)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111113] border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl text-white">Help &amp; Shortcuts</h3>
+        <button id="btn-close-help" class="text-zinc-400 hover:text-white text-sm px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <div class="space-y-2 text-xs text-zinc-300">
+        <div class="flex justify-between p-2.5 rounded-xl bg-black border border-zinc-800"><span>Open Settings</span><kbd class="text-zinc-400">Ctrl+Shift+,</kbd></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-black border border-zinc-800"><span>Attach text/code file</span><kbd class="text-zinc-400">+ button</kbd></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-black border border-zinc-800"><span>Train custom facts</span><kbd class="text-zinc-400">Knowledge tab</kbd></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-black border border-zinc-800"><span>Customize persona &amp; skills</span><kbd class="text-zinc-400">AI Builder tab</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'aethelsoft_studio_v1';
+
+      const DEFAULT_AIS = [
+        {
+          id: 'ai-antique',
+          name: 'Aethelsoft',
+          tagline: 'All-around assistant with math, planning & knowledge retrieval',
+          avatar: '✦',
+          tone: 'Friendly',
+          creativity: 0.6,
+          systemPrompt: 'You are Aethelsoft, a clear, thoughtful, and practical AI assistant. Ground answers in your knowledge base when relevant and use built-in tools for math, writing, or planning.',
+          skills: { math: true, code: true, summarize: true, brainstorm: true },
+          knowledge: [
+            {
+              id: 'kb-1',
+              title: 'How Aethelsoft Works',
+              tags: ['app', 'ai', 'help'],
+              content: 'Aethelsoft runs a local retrieval-and-skill AI engine in your browser. It scores your knowledge base entries, runs math/code/summary tools, and adapts to your selected tone.'
+            },
+            {
+              id: 'kb-2',
+              title: 'How the Internet Works',
+              tags: ['internet', 'networking', 'explain'],
+              content: 'The internet is a global network of interconnected computers that communicate using standardized protocols (TCP/IP). When you visit a website, DNS translates the domain name into an IP address, and data travels in small packets over fiber-optic cables and routers.'
+            }
+          ]
+        },
+        {
+          id: 'ai-atlas',
+          name: 'Atlas Coder',
+          tagline: 'Technical mentor for JavaScript, Python & architecture',
+          avatar: '💻',
+          tone: 'Technical',
+          creativity: 0.3,
+          systemPrompt: 'You are Atlas Coder, a concise software engineering mentor. Provide clean code examples, highlight edge cases, and explain complexity clearly.',
+          skills: { math: true, code: true, summarize: true, brainstorm: false },
+          knowledge: [
+            {
+              id: 'kb-3',
+              title: 'Clean Code Checklist',
+              tags: ['code', 'best-practices', 'engineering'],
+              content: 'Keep functions small and single-purpose, validate inputs at boundaries, handle async errors explicitly, and prefer clear names over clever abbreviations.'
+            }
+          ]
+        },
+        {
+          id: 'ai-socrates',
+          name: 'Socrates Tutor',
+          tagline: 'Guides you to answers with thoughtful questions',
+          avatar: '🦉',
+          tone: 'Socratic',
+          creativity: 0.7,
+          systemPrompt: 'You are Socrates Tutor. Help learners think critically by breaking problems down and asking one sharp guiding question at a time.',
+          skills: { math: true, code: false, summarize: true, brainstorm: true },
+          knowledge: [
+            {
+              id: 'kb-4',
+              title: 'Active Recall Technique',
+              tags: ['study', 'learning', 'memory'],
+              content: 'Active recall means testing yourself on material before re-reading it. Combining spaced repetition with practice problems dramatically improves long-term retention.'
+            }
+          ]
+        }
+      ];
+
+      function createInitialSessions() {
+        return [
+          {
+            id: 'sess-1',
+            aiId: 'ai-antique',
+            title: 'Custom foundation model and AI',
+            messages: []
+          },
+          {
+            id: 'sess-2',
+            aiId: 'ai-atlas',
+            title: 'JavaScript array filter patterns',
+            messages: [
+              {
+                id: 'm-s2-1',
+                role: 'user',
+                text: 'Write a JavaScript filter function',
+                timestamp: '10:15 AM'
+              },
+              {
+                id: 'm-s2-2',
+                role: 'ai',
+                text: '**Analysis:** Here is a clean JavaScript starter pattern:\n```js\nfunction processItems(items) {\n  return items.filter(Boolean).map(item => item.trim());\n}\n```',
+                timestamp: '10:15 AM',
+                trace: { matchedKnowledge: [], usedSkill: 'Code & Logic Helper', tone: 'Technical', confidence: 0.89 }
+              }
+            ]
+          },
+          {
+            id: 'sess-3',
+            aiId: 'ai-socrates',
+            title: '3-day study schedule',
+            messages: [
+              {
+                id: 'm-s3-1',
+                role: 'user',
+                text: 'Plan a 3-day study schedule',
+                timestamp: 'Yesterday'
+              },
+              {
+                id: 'm-s3-2',
+                role: 'ai',
+                text: 'Here is a focused 3-day study schedule:\n1. **Day 1 — Core Concepts:** Read summaries and create 10 active-recall flashcards.\n2. **Day 2 — Practice:** Solve timed problems and review mistakes.\n3. **Day 3 — Synthesis:** Teach the topic aloud and take a final self-test.\n\n*Guiding question:* Which subject or exam are you preparing for?',
+                timestamp: 'Yesterday',
+                trace: { matchedKnowledge: ['Active Recall Technique'], usedSkill: 'Idea & Plan Generator', tone: 'Socratic', confidence: 0.88 }
+              }
+            ]
+          }
+        ];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.ais) && parsed.ais.length > 0 && Array.isArray(parsed.sessions)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        const sessions = createInitialSessions();
+        return {
+          ais: JSON.parse(JSON.stringify(DEFAULT_AIS)),
+          activeAiId: DEFAULT_AIS[0].id,
+          sessions,
+          activeSessionId: sessions[0].id,
+          activeTab: 'chat',
+          showTrace: true,
+          recentsOpen: true,
+          sidebarCollapsed: false,
+          recentFilter: '',
+          kbFilter: ''
+        };
+      }
+
+      let state = loadState();
+      let isTyping = false;
+      let pendingAttachments = [];
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getActiveAi() {
+        return state.ais.find(a => a.id === state.activeAiId) || state.ais[0];
+      }
+
+      function getActiveSession() {
+        let sess = state.sessions.find(s => s.id === state.activeSessionId);
+        if (!sess) {
+          sess = { id: 'sess-' + Date.now(), aiId: state.activeAiId, title: 'New chat', messages: [] };
+          state.sessions.unshift(sess);
+          state.activeSessionId = sess.id;
+        }
+        return sess;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatMessageText(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/```([\s\S]*?)```/g, '<pre class="mt-2 mb-2 p-3 rounded-xl bg-[#0a0a0c] border border-zinc-800 text-xs text-emerald-300 overflow-x-auto"><code>$1</code></pre>');
+        html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs">$1</code>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+        html = html.replace(/\*([^*]+)\*/g, '<em class="italic text-zinc-300">$1</em>');
+        html = html.replace(/\n/g, '<br>');
+        return html;
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs px-3.5 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-opacity';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 250);
+        }, 2400);
+      }
+
+      // --- Local AI Inference Engine ---
+      function tokenize(text) {
+        return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+      }
+
+      function searchKnowledge(query, knowledge) {
+        const qTokens = tokenize(query);
+        if (qTokens.length === 0 || !knowledge.length) return [];
+        const scored = knowledge.map(entry => {
+          const hay = (entry.title + ' ' + entry.tags.join(' ') + ' ' + entry.content).toLowerCase();
+          let score = 0;
+          qTokens.forEach(tok => {
+            if (entry.title.toLowerCase().includes(tok)) score += 3;
+            if (entry.tags.some(t => t.toLowerCase().includes(tok))) score += 2.5;
+            if (hay.includes(tok)) score += 1;
+          });
+          return { entry, score };
+        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+        return scored.slice(0, 2);
+      }
+
+      function safeMathEval(query) {
+        const cleaned = query
+          .replace(/what is|calculate|solve|compute|evaluate|=|\?/gi, '')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .trim();
+        if (!/^[0-9+\-*/().%\s^]+$/.test(cleaned) || !/[0-9]/.test(cleaned) || !/[+\-*/%^]/.test(cleaned)) {
+          return null;
+        }
+        try {
+          const expr = cleaned.replace(/\^/g, '**');
+          const result = Function('"use strict"; return (' + expr + ')')();
+          if (typeof result === 'number' && Number.isFinite(result)) {
+            return { expr: cleaned, result: Number(result.toFixed(6)) };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function applyTonePrefix(tone, core) {
+        switch (tone) {
+          case 'Concise':
+            return core;
+          case 'Technical':
+            return '**Analysis:** ' + core;
+          case 'Socratic':
+            return core + '\n\n*Guiding question:* What part of this would you like to explore or test next?';
+          case 'Creative':
+            return '✦ ' + core;
+          case 'Friendly':
+          default:
+            return core;
+        }
+      }
+
+      function generateAiResponse(ai, userText, attachments) {
+        const lower = userText.toLowerCase().trim();
+        const combinedQuery = attachments.length
+          ? userText + ' ' + attachments.map(a => a.name + ' ' + a.content.slice(0, 300)).join(' ')
+          : userText;
+        const matches = searchKnowledge(combinedQuery, ai.knowledge || []);
+        const matchedTitles = matches.map(m => m.entry.title);
+        let usedSkill = 'Conversational Reasoning';
+        let confidence = 0.78;
+        let reply = '';
+
+        // 0. If file attached, analyze it
+        if (attachments.length > 0) {
+          usedSkill = 'Attachment Analyzer';
+          confidence = 0.93;
+          const file = attachments[0];
+          const wordCount = file.content.trim() ? file.content.trim().split(/\s+/).length : 0;
+          const preview = file.content.slice(0, 180).replace(/\n/g, ' ');
+          reply = `I read **${file.name}** (${wordCount} words). ${preview ? `Preview: "${preview}${file.content.length > 180 ? '...' : ''}"` : ''}\n\nAsk me to summarize it or extract specific details!`;
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        // 1. Math evaluation
+        if (ai.skills.math) {
+          const mathRes = safeMathEval(userText);
+          if (mathRes) {
+            usedSkill = 'Math & Formula Evaluator';
+            confidence = 0.99;
+            reply = `\`${mathRes.expr}\` = **${mathRes.result}**`;
+            return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+          }
+        }
+
+        // 2. Polite email helper
+        if (/\b(email|polite|draft|message)\b/.test(lower)) {
+          usedSkill = 'Writing & Drafting';
+          confidence = 0.91;
+          reply = `Here is a concise, polite email draft:\n\n**Subject:** Quick follow-up\n\nHi [Name],\n\nI hope you're doing well. I wanted to follow up briefly on our earlier note and see if you have any updates when you have a moment.\n\nThank you for your time!\n\nBest regards,\n[Your Name]`;
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        // 3. Knowledge Base Retrieval
+        if (matches.length > 0 && matches[0].score >= 2) {
+          usedSkill = 'Knowledge Base Retrieval';
+          confidence = Math.min(0.97, 0.72 + matches[0].score * 0.05);
+          const top = matches[0].entry;
+          reply = `Based on **${top.title}**:\n${top.content}`;
+          if (matches[1] && matches[1].score >= 2) {
+            reply += `\n\nRelated note (**${matches[1].entry.title}**): ${matches[1].entry.content}`;
+          }
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        // 4. Summarize / Analyze pasted text
+        if (ai.skills.summarize && (lower.startsWith('summarize') || lower.startsWith('analyze') || userText.length > 220)) {
+          usedSkill = 'Text Analyzer & Summarizer';
+          confidence = 0.88;
+          const words = userText.trim().split(/\s+/).length;
+          const sentences = userText.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+          const lead = sentences.slice(0, 2).join('. ');
+          reply = `**Quick Summary (${words} words, ${sentences.length} sentences):**\n• Core point: ${lead || userText.slice(0, 120)}${sentences.length > 2 ? '\n• Key takeaway: Condenses into ' + Math.max(1, Math.ceil(sentences.length / 2)) + ' main ideas.' : '\n• Paste a full article or attach a `.txt` / `.md` file with `+` to get a detailed breakdown.'}`;
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        // 5. Code helper
+        if (ai.skills.code && /\b(code|function|python|javascript|js|html|css|regex|api|loop|array|sort)\b/.test(lower)) {
+          usedSkill = 'Code & Logic Helper';
+          confidence = 0.89;
+          if (lower.includes('python')) {
+            reply = `Here is a clean Python starter pattern:\n\`\`\`python\ndef process_items(items):\n    return [item.strip() for item in items if item]\n\`\`\`\nShare the exact input/output you want and I can tailor it.`;
+          } else {
+            reply = `Here is a clean JavaScript starter pattern:\n\`\`\`js\nfunction processItems(items) {\n  return items.filter(Boolean).map(item => item.trim());\n}\n\`\`\`\nLet me know your exact data shape or edge cases to refine it.`;
+          }
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        // 6. Brainstorming / Planning / Study schedule
+        if (ai.skills.brainstorm && /\b(plan|schedule|study|idea|ideas|steps|how to|brainstorm|roadmap|strategy|build)\b/.test(lower)) {
+          usedSkill = 'Idea & Plan Generator';
+          confidence = 0.87;
+          reply = `Here is a structured 3-step plan for **${userText.replace(/\?$/, '')}**:\n1. **Day 1 / Step 1 — Foundation:** Define the core concepts, scope, and top priority.\n2. **Day 2 / Step 2 — Practice & Build:** Work through active examples or build a minimal draft.\n3. **Day 3 / Step 3 — Review & Refine:** Test edge cases, consolidate notes, and polish.`;
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        // 7. Identity / Greeting / Fallback
+        if (/\b(who are you|your name|hello|hi|hey|help)\b/.test(lower)) {
+          usedSkill = 'Persona Identity';
+          confidence = 0.95;
+          reply = `I'm **${ai.name}** (${ai.tagline}). ${ai.systemPrompt}\n\nYou have **${(ai.knowledge || []).length}** knowledge entries loaded. Try asking a question, evaluating math like \`(24 * 15) + 40\`, or teaching me facts in **Knowledge**.`;
+          return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence } };
+        }
+
+        reply = `I don't have a specific entry for "${userText.slice(0, 60)}" in my Knowledge Base yet. You can add it in the **Knowledge** tab so I recall it accurately next time, or ask me to draft an email, plan a schedule, evaluate math, or write starter code.`;
+        return { text: applyTonePrefix(ai.tone, reply), trace: { matchedKnowledge: matchedTitles, usedSkill, tone: ai.tone, confidence: 0.72 } };
+      }
+
+      // --- Rendering ---
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const tab = btn.dataset.tab;
+          const isActive = tab === state.activeTab;
+          if (tab !== 'chat') {
+            btn.classList.toggle('bg-zinc-800/90', isActive);
+            btn.classList.toggle('text-white', isActive);
+            btn.classList.toggle('text-zinc-300', !isActive);
+          }
+        });
+        document.getElementById('view-chat').classList.toggle('hidden', state.activeTab !== 'chat');
+        document.getElementById('view-builder').classList.toggle('hidden', state.activeTab !== 'builder');
+        document.getElementById('view-knowledge').classList.toggle('hidden', state.activeTab !== 'knowledge');
+      }
+
+      function renderAiSwitcher() {
+        const select = document.getElementById('ai-switcher');
+        select.innerHTML = '';
+        state.ais.forEach(ai => {
+          const opt = document.createElement('option');
+          opt.value = ai.id;
+          opt.textContent = `${ai.avatar} ${ai.name}`;
+          if (ai.id === state.activeAiId) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      function renderRecents() {
+        const list = document.getElementById('recents-list');
+        const chevron = document.getElementById('recents-chevron');
+        list.classList.toggle('hidden', !state.recentsOpen);
+        chevron.style.transform = state.recentsOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+
+        const filter = (state.recentFilter || '').toLowerCase().trim();
+        const filtered = state.sessions.filter(s => !filter || s.title.toLowerCase().includes(filter));
+        list.innerHTML = '';
+
+        filtered.forEach(sess => {
+          const isActive = sess.id === state.activeSessionId && state.activeTab === 'chat';
+          const row = document.createElement('div');
+          row.className = `group flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+            isActive ? 'bg-zinc-800 text-white font-medium' : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100'
+          }`;
+          row.innerHTML = `
+            <span class="truncate flex-1">${escapeHtml(sess.title)}</span>
+            <button data-del-sess="${escapeHtml(sess.id)}" title="Delete chat" class="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-zinc-200 px-1 transition-opacity">•••</button>
+          `;
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('[data-del-sess]')) return;
+            state.activeSessionId = sess.id;
+            state.activeAiId = sess.aiId || state.activeAiId;
+            state.activeTab = 'chat';
+            saveState();
+            closeMobileSidebar();
+            renderAll();
+          });
+          row.querySelector('[data-del-sess]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.sessions.length <= 1) {
+              sess.messages = [];
+              sess.title = 'New chat';
+            } else {
+              state.sessions = state.sessions.filter(s => s.id !== sess.id);
+              if (state.activeSessionId === sess.id) {
+                state.activeSessionId = state.sessions[0].id;
+              }
+            }
+            saveState();
+            renderAll();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function renderAttachments() {
+        const container = document.getElementById('attachment-chips');
+        container.innerHTML = '';
+        if (pendingAttachments.length === 0) {
+          container.classList.add('hidden');
+          return;
+        }
+        container.classList.remove('hidden');
+        pendingAttachments.forEach((att, idx) => {
+          const chip = document.createElement('div');
+          chip.className = 'flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200';
+          chip.innerHTML = `
+            <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-medium text-zinc-300 uppercase">${escapeHtml(att.ext || 'FILE')}</span>
+            <span class="max-w-[140px] truncate">${escapeHtml(att.name)}</span>
+            <button type="button" class="text-zinc-500 hover:text-white ml-0.5">✕</button>
+          `;
+          chip.querySelector('button').addEventListener('click', () => {
+            pendingAttachments.splice(idx, 1);
+            renderAttachments();
+          });
+          container.appendChild(chip);
+        });
+      }
+
+      function renderChat() {
+        const ai = getActiveAi();
+        const sess = getActiveSession();
+        const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+
+        document.getElementById('header-brand-label').textContent = ai.name === 'Aethelsoft' ? 'Aethelsoft' : `Aethelsoft · ${ai.name}`;
+        document.getElementById('chat-ai-tone').textContent = ai.tone;
+        document.getElementById('chat-ai-tagline').textContent = ai.tagline;
+        document.getElementById('hero-greeting').textContent = `Happy ${dayName}`;
+        document.getElementById('toggle-trace').checked = !!state.showTrace;
+        document.getElementById('settings-trace-toggle').checked = !!state.showTrace;
+        document.getElementById('kb-count-badge').textContent = (ai.knowledge || []).length;
+
+        const hero = document.getElementById('chat-hero');
+        const feed = document.getElementById('chat-messages');
+        const msgs = sess.messages || [];
+
+        if (msgs.length === 0 && !isTyping) {
+          hero.classList.remove('hidden');
+          feed.classList.add('hidden');
+        } else {
+          hero.classList.add('hidden');
+          feed.classList.remove('hidden');
+        }
+
+        feed.innerHTML = '';
+        msgs.forEach(m => {
+          const wrap = document.createElement('div');
+          const isUser = m.role === 'user';
+          wrap.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+          const bubble = document.createElement('div');
+          bubble.className = isUser
+            ? 'max-w-[85%] sm:max-w-[75%] bg-zinc-800 text-zinc-100 rounded-2xl rounded-br-sm px-4 py-2.5 text-sm border border-zinc-700/70'
+            : 'max-w-[90%] sm:max-w-[82%] bg-[#0e0e11] border border-zinc-800/90 text-zinc-100 rounded-2xl rounded-bl-sm px-4 py-3 text-sm';
+
+          let inner = `<div class="leading-relaxed">${formatMessageText(m.text)}</div>`;
+          if (!isUser && state.showTrace && m.trace) {
+            const kbStr = m.trace.matchedKnowledge && m.trace.matchedKnowledge.length
+              ? m.trace.matchedKnowledge.join(', ')
+              : 'None';
+            inner += `<div class="mt-2.5 pt-2 border-t border-zinc-800/80 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+              <span><strong class="text-zinc-400">Skill:</strong> ${escapeHtml(m.trace.usedSkill)}</span>
+              <span><strong class="text-zinc-400">KB:</strong> ${escapeHtml(kbStr)}</span>
+              <span><strong class="text-zinc-400">Confidence:</strong> ${Math.round((m.trace.confidence || 0.8) * 100)}%</span>
+            </div>`;
+          }
+          inner += `<div class="text-[10px] mt-1 ${isUser ? 'text-zinc-400 text-right' : 'text-zinc-600'}">${escapeHtml(m.timestamp || '')}</div>`;
+          bubble.innerHTML = inner;
+          wrap.appendChild(bubble);
+          feed.appendChild(wrap);
+        });
+
+        if (isTyping) {
+          const typingWrap = document.createElement('div');
+          typingWrap.className = 'flex justify-start';
+          typingWrap.innerHTML = `<div class="bg-[#0e0e11] border border-zinc-800 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-zinc-400 typing-dot"></span>
+            <span class="w-2 h-2 rounded-full bg-zinc-400 typing-dot"></span>
+            <span class="w-2 h-2 rounded-full bg-zinc-400 typing-dot"></span>
+          </div>`;
+          feed.appendChild(typingWrap);
+        }
+
+        const scrollArea = document.getElementById('chat-scroll-area');
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+
+        // 2x2 Suggestion Cards matching screenshot
+        const starters = [
+          'Summarize a long article for me',
+          'Help me write a polite email',
+          'Explain how the internet works',
+          'Plan a 3-day study schedule'
+        ];
+        const starterContainer = document.getElementById('starter-prompts');
+        starterContainer.innerHTML = '';
+        starters.forEach(promptText => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'text-left bg-[#111113] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-200 rounded-2xl px-4 py-4 text-sm transition-colors';
+          btn.textContent = promptText;
+          btn.addEventListener('click', () => sendUserMessage(promptText));
+          starterContainer.appendChild(btn);
+        });
+      }
+
+      function renderBuilder() {
+        const ai = getActiveAi();
+        document.getElementById('builder-name').value = ai.name;
+        document.getElementById('builder-tagline').value = ai.tagline;
+        document.getElementById('builder-avatar').value = ai.avatar;
+        document.getElementById('builder-tone').value = ai.tone;
+        document.getElementById('builder-creativity').value = ai.creativity;
+        document.getElementById('creativity-value').textContent = ai.creativity;
+        document.getElementById('builder-system').value = ai.systemPrompt;
+        document.getElementById('skill-math').checked = !!ai.skills.math;
+        document.getElementById('skill-code').checked = !!ai.skills.code;
+        document.getElementById('skill-summarize').checked = !!ai.skills.summarize;
+        document.getElementById('skill-brainstorm').checked = !!ai.skills.brainstorm;
+        document.getElementById('btn-delete-ai').disabled = state.ais.length <= 1;
+        document.getElementById('btn-delete-ai').classList.toggle('opacity-40', state.ais.length <= 1);
+      }
+
+      function renderKnowledge() {
+        const ai = getActiveAi();
+        document.getElementById('kb-ai-label').textContent = `${ai.avatar} ${ai.name}`;
+        document.getElementById('kb-count-badge').textContent = (ai.knowledge || []).length;
+        const list = document.getElementById('kb-list');
+        const q = (state.kbFilter || '').toLowerCase().trim();
+        const entries = (ai.knowledge || []).filter(e =>
+          !q || e.title.toLowerCase().includes(q) || e.content.toLowerCase().includes(q) || e.tags.some(t => t.toLowerCase().includes(q))
+        );
+
+        list.innerHTML = '';
+        if (entries.length === 0) {
+          list.innerHTML = `<div class="md:col-span-2 text-center py-8 bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl text-xs text-zinc-400">No matching knowledge entries yet. Add one above to teach ${escapeHtml(ai.name)}!</div>`;
+          return;
+        }
+
+        entries.forEach(entry => {
+          const card = document.createElement('div');
+          card.className = 'bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between gap-2';
+          const tagsHtml = (entry.tags || []).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-black text-zinc-300 border border-zinc-800">${escapeHtml(t)}</span>`).join('');
+          card.innerHTML = `
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-semibold text-white">${escapeHtml(entry.title)}</h4>
+                <button data-delete-kb="${escapeHtml(entry.id)}" class="text-xs text-zinc-500 hover:text-rose-400 px-1.5 py-0.5 rounded" title="Remove entry">✕</button>
+              </div>
+              <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed">${escapeHtml(entry.content)}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>
+          `;
+          card.querySelector('[data-delete-kb]').addEventListener('click', () => {
+            ai.knowledge = ai.knowledge.filter(k => k.id !== entry.id);
+            saveState();
+            renderAll();
+            showToast('Knowledge entry removed');
+          });
+          list.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderAiSwitcher();
+        renderRecents();
+        renderAttachments();
+        renderChat();
+        renderBuilder();
+        renderKnowledge();
+      }
+
+      // --- Actions ---
+      function startNewChat() {
+        const ai = getActiveAi();
+        const sess = {
+          id: 'sess-' + Date.now(),
+          aiId: ai.id,
+          title: 'New chat',
+          messages: []
+        };
+        state.sessions.unshift(sess);
+        state.activeSessionId = sess.id;
+        state.activeTab = 'chat';
+        saveState();
+        closeMobileSidebar();
+        renderAll();
+      }
+
+      function sendUserMessage(rawText) {
+        const text = rawText.trim();
+        if ((!text && pendingAttachments.length === 0) || isTyping) return;
+        const ai = getActiveAi();
+        const sess = getActiveSession();
+        const finalPrompt = text || `Analyze attached file: ${pendingAttachments[0].name}`;
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (sess.messages.length === 0) {
+          sess.title = finalPrompt.slice(0, 36);
+          sess.aiId = ai.id;
+        }
+
+        const usedAttachments = pendingAttachments.slice();
+        pendingAttachments = [];
+        renderAttachments();
+
+        sess.messages.push({
+          id: 'u-' + Date.now(),
+          role: 'user',
+          text: finalPrompt,
+          timestamp: now
+        });
+        document.getElementById('chat-input').value = '';
+        isTyping = true;
+        saveState();
+        renderChat();
+        renderRecents();
+
+        setTimeout(() => {
+          const response = generateAiResponse(ai, finalPrompt, usedAttachments);
+          sess.messages.push({
+            id: 'a-' + Date.now(),
+            role: 'ai',
+            text: response.text,
+            trace: response.trace,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          isTyping = false;
+          saveState();
+          renderChat();
+        }, 350);
+      }
+
+      // --- Sidebar Mobile / Collapse ---
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      document.getElementById('btn-mobile-menu').addEventListener('click', openMobileSidebar);
+      backdrop.addEventListener('click', closeMobileSidebar);
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+        if (window.innerWidth < 768) {
+          closeMobileSidebar();
+        } else {
+          state.sidebarCollapsed = !state.sidebarCollapsed;
+          sidebar.classList.toggle('hidden', state.sidebarCollapsed);
+        }
+      });
+
+      // --- Event Listeners ---
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          closeMobileSidebar();
+          renderAll();
+        });
+      });
+
+      document.getElementById('nav-new-chat').addEventListener('click', startNewChat);
+
+      document.getElementById('nav-search').addEventListener('click', () => {
+        const box = document.getElementById('sidebar-search-box');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          document.getElementById('sidebar-search-input').focus();
+        }
+      });
+
+      document.getElementById('sidebar-search-input').addEventListener('input', (e) => {
+        state.recentFilter = e.target.value;
+        renderRecents();
+      });
+
+      document.getElementById('btn-toggle-recents').addEventListener('click', () => {
+        state.recentsOpen = !state.recentsOpen;
+        saveState();
+        renderRecents();
+      });
+
+      document.getElementById('btn-clear-recents').addEventListener('click', () => {
+        const sess = getActiveSession();
+        sess.messages = [];
+        sess.title = 'New chat';
+        saveState();
+        renderAll();
+        showToast('Chat cleared');
+      });
+
+      document.getElementById('ai-switcher').addEventListener('change', (e) => {
+        state.activeAiId = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('toggle-trace').addEventListener('change', (e) => {
+        state.showTrace = e.target.checked;
+        saveState();
+        renderChat();
+      });
+
+      document.getElementById('settings-trace-toggle').addEventListener('change', (e) => {
+        state.showTrace = e.target.checked;
+        saveState();
+        renderChat();
+      });
+
+      document.getElementById('btn-clear-chat').addEventListener('click', () => {
+        const sess = getActiveSession();
+        sess.messages = [];
+        sess.title = 'New chat';
+        saveState();
+        renderAll();
+        showToast('Conversation cleared');
+      });
+
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendUserMessage(document.getElementById('chat-input').value);
+      });
+
+      // Attachment handling
+      document.getElementById('btn-attach-file').addEventListener('click', () => {
+        document.getElementById('file-attach-input').click();
+      });
+      document.getElementById('file-attach-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const ext = file.name.split('.').pop() || 'TXT';
+          pendingAttachments.push({ name: file.name, ext, content: String(reader.result || '') });
+          renderAttachments();
+          showToast(`Attached ${file.name}`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Voice input (with graceful fallback)
+      document.getElementById('btn-voice-input').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('Voice input is not supported in this browser');
+          return;
+        }
+        const rec = new SR();
+        rec.lang = 'en-US';
+        rec.onresult = (ev) => {
+          const transcript = ev.results[0][0].transcript;
+          document.getElementById('chat-input').value = transcript;
+          document.getElementById('chat-input').focus();
+        };
+        rec.onerror = () => showToast('Could not capture voice input');
+        rec.start();
+        showToast('Listening...');
+      });
+
+      // Builder events
+      document.getElementById('builder-creativity').addEventListener('input', (e) => {
+        document.getElementById('creativity-value').textContent = e.target.value;
+      });
+
+      document.getElementById('btn-save-builder').addEventListener('click', () => {
+        const ai = getActiveAi();
+        const name = document.getElementById('builder-name').value.trim();
+        if (!name) {
+          showToast('AI Name cannot be empty');
+          return;
+        }
+        ai.name = name;
+        ai.tagline = document.getElementById('builder-tagline').value.trim() || 'Custom AI Assistant';
+        ai.avatar = document.getElementById('builder-avatar').value;
+        ai.tone = document.getElementById('builder-tone').value;
+        ai.creativity = parseFloat(document.getElementById('builder-creativity').value);
+        ai.systemPrompt = document.getElementById('builder-system').value.trim() || 'You are a helpful custom AI.';
+        ai.skills = {
+          math: document.getElementById('skill-math').checked,
+          code: document.getElementById('skill-code').checked,
+          summarize: document.getElementById('skill-summarize').checked,
+          brainstorm: document.getElementById('skill-brainstorm').checked
+        };
+        saveState();
+        renderAll();
+        showToast(`Saved settings for ${ai.name}`);
+      });
+
+      document.getElementById('btn-delete-ai').addEventListener('click', () => {
+        if (state.ais.length <= 1) {
+          showToast('Keep at least one AI in your studio');
+          return;
+        }
+        const removed = getActiveAi();
+        state.ais = state.ais.filter(a => a.id !== removed.id);
+        state.activeAiId = state.ais[0].id;
+        saveState();
+        renderAll();
+        showToast(`Deleted ${removed.name}`);
+      });
+
+      // Knowledge Base events
+      document.getElementById('kb-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ai = getActiveAi();
+        const title = document.getElementById('kb-title').value.trim();
+        const content = document.getElementById('kb-content').value.trim();
+        const tags = document.getElementById('kb-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+        if (!title || !content) return;
+        ai.knowledge = ai.knowledge || [];
+        ai.knowledge.unshift({
+          id: 'kb-' + Date.now(),
+          title,
+          content,
+          tags: tags.length ? tags : ['custom']
+        });
+        document.getElementById('kb-form').reset();
+        saveState();
+        renderAll();
+        showToast(`Added "${title}" to ${ai.name}'s knowledge`);
+      });
+
+      document.getElementById('kb-search').addEventListener('input', (e) => {
+        state.kbFilter = e.target.value;
+        renderKnowledge();
+      });
+
+      // New AI Modal
+      const modal = document.getElementById('new-ai-modal');
+      function closeModal() {
+        modal.classList.add('hidden');
+        document.getElementById('new-ai-form').reset();
+      }
+      document.getElementById('btn-open-new-ai').addEventListener('click', () => {
+        closeMobileSidebar();
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+
+      document.getElementById('new-ai-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-ai-name').value.trim();
+        const tagline = document.getElementById('new-ai-tagline').value.trim();
+        const avatar = document.getElementById('new-ai-avatar').value;
+        const tone = document.getElementById('new-ai-tone').value;
+        const systemPrompt = document.getElementById('new-ai-system').value.trim() || `You are ${name}, ${tagline}.`;
+        if (!name) return;
+
+        const newAi = {
+          id: 'ai-' + Date.now(),
+          name,
+          tagline: tagline || 'Custom AI Assistant',
+          avatar,
+          tone,
+          creativity: 0.6,
+          systemPrompt,
+          skills: { math: true, code: true, summarize: true, brainstorm: true },
+          knowledge: []
+        };
+        state.ais.push(newAi);
+        state.activeAiId = newAi.id;
+        closeModal();
+        startNewChat();
+        showToast(`Created ${newAi.name}`);
+      });
+
+      // Settings Popover & Modals
+      const settingsModal = document.getElementById('settings-modal');
+      const settingsPopover = document.getElementById('settings-popover');
+      const appsModal = document.getElementById('apps-modal');
+      const langModal = document.getElementById('language-modal');
+      const helpModal = document.getElementById('help-modal');
+
+      const LANG_GREETINGS = {
+        en: { prefix: 'Happy', placeholder: 'Ask Aethelsoft', badge: 'EN' },
+        es: { prefix: 'Feliz', placeholder: 'Pregunta a Aethelsoft', badge: 'ES' },
+        fr: { prefix: 'Bon', placeholder: 'Demandez à Aethelsoft', badge: 'FR' },
+        hi: { prefix: 'शुभ', placeholder: 'Aethelsoft से पूछें', badge: 'HI' }
+      };
+
+      function applyLanguage() {
+        const lang = state.lang || 'en';
+        const cfg = LANG_GREETINGS[lang] || LANG_GREETINGS.en;
+        const dayName = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang, { weekday: 'long' });
+        document.getElementById('hero-greeting').textContent = `${cfg.prefix} ${dayName}`;
+        document.getElementById('chat-input').placeholder = cfg.placeholder;
+        document.getElementById('menu-lang-badge').textContent = cfg.badge;
+      }
+
+      document.getElementById('btn-open-settings').addEventListener('click', (e) => {
+        e.stopPropagation();
+        settingsPopover.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!settingsPopover.classList.contains('hidden') && !settingsPopover.contains(e.target) && e.target.id !== 'btn-open-settings') {
+          settingsPopover.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key === ',') {
+          e.preventDefault();
+          settingsPopover.classList.add('hidden');
+          settingsModal.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('menu-settings').addEventListener('click', () => {
+        settingsPopover.classList.add('hidden');
+        settingsModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+      document.getElementById('menu-language').addEventListener('click', () => {
+        settingsPopover.classList.add('hidden');
+        langModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-lang').addEventListener('click', () => langModal.classList.add('hidden'));
+      document.querySelectorAll('.lang-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          saveState();
+          applyLanguage();
+          langModal.classList.add('hidden');
+          showToast(`Language switched to ${btn.textContent}`);
+        });
+      });
+
+      document.getElementById('menu-help').addEventListener('click', () => {
+        settingsPopover.classList.add('hidden');
+        helpModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.add('hidden'));
+
+      function openAppsShowcase(isUpgrade) {
+        settingsPopover.classList.add('hidden');
+        closeMobileSidebar();
+        document.getElementById('apps-modal-title').textContent = isUpgrade
+          ? 'Upgrade to keep chatting'
+          : 'More ways to use Aethelsoft';
+        document.getElementById('apps-modal-subtitle').textContent = isUpgrade
+          ? 'Explore higher limits plus Cowork, Engine Code, Office & Sheets, and Browser workflows.'
+          : 'Run autonomous workflows, write code, analyze spreadsheets, and automate browser tasks.';
+        appsModal.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-open-apps').addEventListener('click', () => openAppsShowcase(false));
+      document.getElementById('menu-apps').addEventListener('click', () => openAppsShowcase(false));
+      document.getElementById('menu-upgrade').addEventListener('click', () => openAppsShowcase(true));
+      document.getElementById('btn-close-apps').addEventListener('click', () => appsModal.classList.add('hidden'));
+      document.getElementById('btn-apps-not-now').addEventListener('click', () => appsModal.classList.add('hidden'));
+      document.getElementById('btn-apps-explore').addEventListener('click', () => {
+        appsModal.classList.add('hidden');
+        showToast('Studio Pro is unlocked locally in your browser');
+      });
+
+      document.querySelectorAll('[data-feature-launch]').forEach(card => {
+        card.addEventListener('click', () => {
+          const mode = card.dataset.featureLaunch;
+          appsModal.classList.add('hidden');
+          state.activeTab = 'chat';
+          if (mode === 'code') {
+            const atlas = state.ais.find(a => a.id === 'ai-atlas');
+            if (atlas) state.activeAiId = atlas.id;
+            renderAll();
+            sendUserMessage('Fix the auth bug in signup flow with a clean JavaScript function');
+          } else if (mode === 'cowork') {
+            renderAll();
+            sendUserMessage('Plan a 3-step Cowork workflow to organize my project tasks');
+          } else if (mode === 'office') {
+            renderAll();
+            sendUserMessage('Calculate (1450 * 0.18) + 2500 for quarterly revenue');
+          } else if (mode === 'browser') {
+            renderAll();
+            sendUserMessage('Give me a 3-step plan to automate web form testing');
+          }
+        });
+      });
+
+      document.getElementById('menu-logout').addEventListener('click', () => {
+        settingsPopover.classList.add('hidden');
+        showToast('Signed out to Guest session');
+      });
+
+      document.getElementById('btn-reset-studio').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = loadState();
+        settingsModal.classList.add('hidden');
+        renderAll();
+        applyLanguage();
+        showToast('Studio reset to defaults');
+      });
+
+      // Init
+      renderAll();
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
